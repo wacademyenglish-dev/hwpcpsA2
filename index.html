@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLF LABS | Homework Challenge</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { display: ['Montserrat', 'sans-serif'], body: ['Outfit', 'sans-serif'], code: ['Fira Code', 'monospace'] },
+                    colors: { brand: '#fbbf24', accent: '#38bdf8', correct: '#10b981', incorrect: '#ef4444', panel: '#1e3a8a', base: '#020617' }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --brand-main: #fbbf24;
+            --accent: #38bdf8;
+            --darkBase: #020617;
+            --darkPanel: #1e3a8a;
+            --darkBorder: rgba(255, 255, 255, 0.15);
+            --correct: #10b981;
+            --incorrect: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { background-color: var(--darkBase); color: #f8fafc; font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+
+        /* Ambient Background */
+        .ambient-bg { position: fixed; inset: 0; z-index: -2; background: radial-gradient(circle at top right, #0f172a 0%, var(--darkBase) 100%); }
+        .orb { position: fixed; border-radius: 50%; filter: blur(100px); opacity: 0.2; z-index: -1; animation: float 15s infinite alternate ease-in-out; }
+        .orb-1 { width: 300px; height: 300px; background: var(--darkPanel); top: -50px; left: -50px; }
+        .orb-2 { width: 250px; height: 250px; background: var(--brand-main); bottom: -50px; right: -50px; }
+        @keyframes float { to { transform: translate(30px, 30px); } }
+
+        /* Navbar */
+        .navbar {
+            display: flex; justify-content: center; align-items: center;
+            padding: 15px 20px; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(20px);
+            position: sticky; top: 0; width: 100%; z-index: 100;
+            border-bottom: 1px solid var(--darkBorder); box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        .logo { color: #fff; font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; gap: 8px;}
+        .logo i { color: var(--brand-main); text-shadow: 0 0 10px var(--brand-main); }
+        .logo span { background: var(--darkPanel); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 0.65rem; border: 1px solid var(--accent); }
+
+        /* Sticky Stats Bar */
+        .stats-bar {
+            position: sticky; top: 60px; z-index: 90; background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(10px); padding: 15px; border-bottom: 1px solid var(--darkBorder);
+            display: flex; justify-content: space-between; align-items: center;
+            font-family: 'Fira Code', monospace; font-weight: 700;
+        }
+
+        /* Quiz Cards */
+        .hw-card {
+            background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(20px);
+            border: 2px solid var(--darkBorder); border-top: 4px solid var(--brand-main);
+            border-radius: 20px; padding: 25px; margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4); transition: 0.3s ease;
+            position: relative; overflow: hidden;
+        }
+        .hw-card.locked { opacity: 0.8; transform: scale(0.98); pointer-events: none; border-top-color: transparent;}
+        .hw-card.correct-card { border-color: var(--correct); box-shadow: 0 0 30px rgba(16, 185, 129, 0.2); }
+        .hw-card.incorrect-card { border-color: var(--incorrect); }
+        
+        .card-number {
+            position: absolute; top: -10px; right: -10px; font-family: 'Montserrat', sans-serif;
+            font-size: 4rem; font-weight: 900; color: rgba(255,255,255,0.05); z-index: 0;
+        }
+
+        /* Typography */
+        h2 { font-family: 'Montserrat', sans-serif; font-weight: 900; color: #fff; font-size: 1.6rem; margin-bottom: 10px; text-transform: uppercase; }
+        .question-text { font-size: 1.3rem; font-weight: 600; color: #fff; line-height: 1.5; margin-bottom: 20px; position: relative; z-index: 10; }
+        .blank-space { border-bottom: 3px solid var(--brand-main); display: inline-block; min-width: 60px; text-align: center; color: var(--brand-main); padding: 0 5px;}
+
+        /* Interactive Buttons */
+        .opt-btn {
+            background: linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%);
+            border: 2px solid var(--darkBorder); color: #fff;
+            padding: 16px 20px; border-radius: 50px; font-weight: 700; font-size: 1.1rem;
+            width: 100%; cursor: pointer; transition: 0.2s; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            font-family: 'Outfit', sans-serif; position: relative; z-index: 10;
+        }
+        .opt-btn:active { transform: scale(0.98); }
+        .opt-btn.correct-btn { background: var(--correct); border-color: #fff; color: #000; box-shadow: 0 0 20px rgba(16, 185, 129, 0.5); }
+        .opt-btn.incorrect-btn { background: var(--incorrect); border-color: var(--incorrect); color: #fff; animation: shake 0.4s; }
+
+        /* Action Bar */
+        .action-bar {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(10px);
+            padding: 15px 20px; border-top: 1px solid var(--darkBorder);
+            display: flex; justify-content: center; z-index: 100;
+            padding-bottom: max(15px, env(safe-area-inset-bottom));
+            transform: translateY(100%); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .action-bar.show { transform: translateY(0); }
+        .submit-btn {
+            background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+            color: #000; font-family: 'Montserrat', sans-serif; font-weight: 900;
+            font-size: 1.2rem; padding: 15px 40px; border-radius: 50px;
+            text-transform: uppercase; letter-spacing: 1px; border: 2px solid #fff;
+            box-shadow: 0 5px 20px rgba(251,191,36, 0.5); width: 100%; max-width: 400px;
+        }
+
+        /* Modal */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; opacity: 0; transition: 0.3s; backdrop-filter: blur(10px);}
+        .modal.active { display: flex; opacity: 1; }
+        .modal-content { background: var(--darkPanel); border: 3px solid var(--brand-main); border-radius: 30px; padding: 40px 20px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 0 50px rgba(251,191,36,0.3); transform: scale(0.9); transition: 0.3s; }
+        .modal.active .modal-content { transform: scale(1); }
+
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
+        .icon-feedback { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; opacity: 0; transition: 0.3s; }
+        .opt-btn.correct-btn .icon-feedback { opacity: 1; color: #000; }
+        .opt-btn.incorrect-btn .icon-feedback { opacity: 1; color: #fff; }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <nav class="navbar">
+        <div class="logo"><i class="fa-solid fa-gamepad"></i> WOLF LABS <span>BONUS ROUND</span></div>
+    </nav>
+
+    <div class="stats-bar">
+        <div class="text-brand-main"><i class="fa-solid fa-check-double mr-2"></i> <span id="progress-text">0/15</span></div>
+        <div class="text-correct"><i class="fa-solid fa-sack-dollar mr-2"></i> <span id="bank-text">$0</span></div>
+    </div>
+
+    <main class="w-full max-w-xl mx-auto px-4 pt-6 pb-32" id="quiz-container">
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <i class="fa-solid fa-star text-4xl text-brand-main mb-3 drop-shadow-[0_0_15px_rgba(251,191,36,0.8)]"></i>
+            <h1 class="font-display text-3xl text-white font-black uppercase tracking-tight">Millionaire Run</h1>
+            <p class="text-textDim text-base mt-2">Answer 15 questions to win the ultimate prize. Green is right, Red is wrong!</p>
+        </div>
+
+        <!-- Cards will be injected here by JS -->
+
+    </main>
+
+    <!-- Fixed Action Bar -->
+    <div class="action-bar" id="action-bar">
+        <button class="submit-btn" onclick="finishHomework()">Claim $1,000,000</button>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <i class="fa-solid fa-trophy text-7xl text-brand-main mb-6 drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]"></i>
+            <h2 class="text-3xl text-white mb-2">CHALLENGE CLEARED!</h2>
+            <p class="text-correct font-bold text-2xl mb-2 font-code" id="final-score-text">15/15</p>
+            <p class="text-brand-main font-bold text-xl mb-6">You earned <span id="final-bank">$1,000,000</span>!</p>
+            <p class="text-textDim mb-8 text-sm">Your answers have been securely submitted to your Teacher's Dashboard.</p>
+            <button class="opt-btn" style="background: var(--brand-main); color: #000; border: none;" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA (15 Questions) ---
+        const quizData = [
+            { q: "I usually <span class='blank-space'>___</span> breakfast at 7 AM.", opts: ["eat", "am eating"], ans: 0 },
+            { q: "Shh! The baby <span class='blank-space'>___</span> right now.", opts: ["sleeps", "is sleeping"], ans: 1 },
+            { q: "I <span class='blank-space'>___</span> this pizza! It's delicious.", opts: ["love", "am loving"], ans: 0 }, // State verb
+            { q: "We <span class='blank-space'>___</span> to Paris next weekend. We have tickets!", opts: ["travel", "are travelling"], ans: 1 }, // Future Arrangement
+            { q: "The train <span class='blank-space'>___</span> at 9:00 AM tomorrow.", opts: ["leaves", "is leaving"], ans: 0 }, // Timetable
+            { q: "She <span class='blank-space'>___</span> a new phone right now.", opts: ["needs", "is needing"], ans: 0 }, // State verb
+            { q: "He always <span class='blank-space'>___</span> his homework after school.", opts: ["does", "is doing"], ans: 0 },
+            { q: "Look! It <span class='blank-space'>___</span> outside.", opts: ["rains", "is raining"], ans: 1 },
+            { q: "I <span class='blank-space'>___</span> my friends for dinner tonight.", opts: ["meet", "am meeting"], ans: 1 }, // Arrangement
+            { q: "I <span class='blank-space'>___</span> the answer to this question!", opts: ["know", "am knowing"], ans: 0 }, // State verb
+            { q: "The movie <span class='blank-space'>___</span> at 8:15 PM.", opts: ["starts", "is starting"], ans: 0 }, // Timetable
+            { q: "They usually <span class='blank-space'>___</span> pizza on Fridays.", opts: ["eat", "are eating"], ans: 0 },
+            { q: "I usually drink tea, but today I <span class='blank-space'>___</span> coffee.", opts: ["drink", "am drinking"], ans: 1 }, // Temporary
+            { q: "Sorry, I don't <span class='blank-space'>___</span> you.", opts: ["understand", "am understanding"], ans: 0 }, // State verb
+            { q: "What <span class='blank-space'>___</span> tomorrow evening?", opts: ["do you do", "are you doing"], ans: 1 } // Future Arrangement
+        ];
+
+        let answeredCount = 0;
+        let correctCount = 0;
+        let bankBalance = 0;
+        const totalQuestions = quizData.length;
+        const rewardPerQ = Math.floor(1000000 / totalQuestions);
+
+        // --- RENDER CARDS ---
+        function renderCards() {
+            const container = document.getElementById('quiz-container');
+            
+            quizData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'hw-card';
+                card.id = `card-${index}`;
+                
+                let btnsHtml = item.opts.map((opt, oIndex) => `
+                    <button class="opt-btn" onclick="checkAnswer(${index}, ${oIndex}, this)">
+                        ${opt}
+                        <i class="fa-solid fa-check icon-feedback hidden-icon"></i>
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="card-number">${index + 1}</div>
+                    <p class="question-text">${item.q}</p>
+                    <div class="flex flex-col gap-3">
+                        ${btnsHtml}
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // --- LOGIC ---
+        function checkAnswer(qIndex, selectedOptIndex, btnElement) {
+            const card = document.getElementById(`card-${qIndex}`);
+            if (card.classList.contains('locked')) return; // Prevent double clicking
+            
+            card.classList.add('locked');
+            answeredCount++;
+            
+            const isCorrect = (selectedOptIndex === quizData[qIndex].ans);
+            const allBtns = card.querySelectorAll('.opt-btn');
+
+            if (isCorrect) {
+                // Correct logic
+                btnElement.classList.add('correct-btn');
+                btnElement.querySelector('i').className = 'fa-solid fa-check icon-feedback';
+                card.classList.add('correct-card');
+                
+                // Fill the blank space visually
+                const blank = card.querySelector('.blank-space');
+                blank.innerHTML = quizData[qIndex].opts[selectedOptIndex];
+                
+                correctCount++;
+                bankBalance += rewardPerQ;
+                
+            } else {
+                // Incorrect logic
+                btnElement.classList.add('incorrect-btn');
+                btnElement.querySelector('i').className = 'fa-solid fa-xmark icon-feedback';
+                card.classList.add('incorrect-card');
+                
+                // Highlight the right one
+                const correctBtn = allBtns[quizData[qIndex].ans];
+                correctBtn.classList.add('correct-btn');
+                correctBtn.querySelector('i').className = 'fa-solid fa-check icon-feedback';
+                
+                // Fill the blank space with correct answer
+                const blank = card.querySelector('.blank-space');
+                blank.innerHTML = quizData[qIndex].opts[quizData[qIndex].ans];
+                blank.style.color = 'var(--incorrect)';
+                blank.style.borderColor = 'var(--incorrect)';
+            }
+
+            updateStats();
+
+            // Check if game is over
+            if (answeredCount === totalQuestions) {
+                if (correctCount === totalQuestions) {
+                    bankBalance = 1000000; // Guarantee exact 1 million if 100%
+                }
+                document.getElementById('bank-text').innerText = `$${bankBalance.toLocaleString()}`;
+                
+                setTimeout(() => {
+                    document.getElementById('action-bar').classList.add('show');
+                }, 500);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('progress-text').innerText = `${answeredCount}/${totalQuestions}`;
+            document.getElementById('bank-text').innerText = `$${bankBalance.toLocaleString()}`;
+        }
+
+        function finishHomework() {
+            document.getElementById('final-score-text').innerText = `${correctCount}/${totalQuestions} Correct`;
+            document.getElementById('final-bank').innerText = `$${bankBalance.toLocaleString()}`;
+            
+            const modal = document.getElementById('success-modal');
+            modal.style.display = 'flex';
+            setTimeout(() => { modal.style.opacity = '1'; }, 10);
+        }
+
+        function closeModal() {
+            // In a real app, redirect or close window
+            const modal = document.getElementById('success-modal');
+            modal.style.opacity = '0';
+            setTimeout(() => { modal.style.display = 'none'; }, 300);
+        }
+
+        // --- INIT ---
+        window.onload = () => {
+            renderCards();
+        };
+    </script>
+</body>
+</html>
